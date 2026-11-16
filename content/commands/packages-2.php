@@ -1,0 +1,292 @@
+<?php
+/**
+ * LINUXORA — Command docs: 07 Package Management (part 2).
+ * pacman, yay, zypper, flatpak, snap
+ */
+
+return [
+
+    'pacman' => [
+        'name' => 'pacman',
+        'cat' => 'packages',
+        'sub' => 'arch',
+        'level' => 'intermediate',
+        'tagline' => 'Package manager for Arch Linux',
+        'overview' => [
+            '<p><code>pacman</code> is Arch Linux\'s package manager: fast, terse, and built around the rolling-release philosophy — one always-fresh set of repositories, upgraded wholesale. Its flags compress into a compact notation: <code>-S</code> sync (install), <code>-R</code> remove, <code>-Q</code> query local database, <code>-Syu</code> the famous full-system upgrade.</p>',
+            '<p>Two habits define Arch: run <code>pacman -Syu</code> regularly (partial upgrades are unsupported), and read the output — Arch tells you exactly what it will do before it does it. Community packages live in the AUR, handled by helpers like <a href="' . lx_cmd_url('yay') . '">yay</a>.</p>',
+        ],
+        'usage' => [
+            '<p>Install packages from the official repositories</p>',
+            '<p>Upgrade the entire system (rolling release)</p>',
+            '<p>Remove packages, optionally with orphaned dependencies</p>',
+            '<p>Search and query the local database</p>',
+        ],
+        'syntax' => 'pacman [OPERATION] [OPTIONS] [TARGETS]',
+        'params' => [
+            ['f' => '-S PKG', 'd' => 'Sync: install a package (and dependencies) from the repositories.', 'e' => 'sudo pacman -S htop'],
+            ['f' => '-Syu', 'd' => 'Refresh repositories and upgrade every package — the Arch daily ritual.', 'e' => 'sudo pacman -Syu'],
+            ['f' => '-R PKG', 'd' => 'Remove a package. -Rs also removes unneeded deps; -Rns also skips backups.', 'e' => 'sudo pacman -Rs htop'],
+            ['f' => '-Ss TERM', 'd' => 'Search repositories (name + description).', 'e' => 'pacman -Ss screenshot'],
+            ['f' => '-Qs TERM', 'd' => 'Search the LOCAL (installed) database.', 'e' => 'pacman -Qs python'],
+            ['f' => '-Qi PKG', 'd' => 'Show installed package details.', 'e' => 'pacman -Qi linux'],
+            ['f' => '-Ql PKG', 'd' => 'List files owned by an installed package.', 'e' => 'pacman -Ql bash'],
+            ['f' => '-Qo FILE', 'd' => 'Which installed package owns this file?', 'e' => 'pacman -Qo /usr/bin/ls'],
+            ['f' => '-Qtdq | -Rs -', 'd' => 'Find and remove orphaned packages.', 'e' => 'sudo pacman -Rns $(pacman -Qtdq)'],
+        ],
+        'examples' => [
+            ['t' => 'The full-system upgrade ritual', 'c' => 'sudo pacman -Syu', 'o' => [
+                '$ sudo pacman -Syu',
+                ':: Synchronizing package databases...',
+                ' core is up to date',
+                ' extra                   1987.3 KiB  12.4 MiB/s 00:00',
+                ':: Starting full system upgrade...',
+                'resolving dependencies...',
+                'Packages (14) systemd-256.7-1  linux-6.11.6.arch1-1  ...',
+                'Total Installed Size:  412.00 MiB',
+                ':: Proceed with installation? [Y/n]',
+            ], 'x' => 'Refresh, resolve, show the complete plan (kernel and systemd included), then ask. On Arch this single command IS the upgrade path — there are no version releases, just this moment.'],
+            ['t' => 'Search and install', 'c' => 'pacman -Ss "screenshot" | head -4 && sudo pacman -S flameshot', 'o' => [
+                '$ pacman -Ss "screenshot" | head -4',
+                'extra/flameshot 12.1.0-10 [installed]',
+                '    Powerful yet simple to use screenshot software',
+                'community/maim 5.8.1-2',
+                '    Utility for taking screenshots of your desktop',
+            ], 'x' => 'Repository search shows name, version and one-line description (marking already-installed ones). The [installed] tag saves you from reinstalling.'],
+        ],
+        'mistakes' => [
+            ['m' => 'pacman -Sy PKG (partial upgrade)', 'd' => 'Refreshing the index and installing only one package mixes new libs with old programs — the unsupported state that breaks Arch systems.', 'f' => 'Always <code>-Syu</code> (full upgrade). If you only want the package: -S alone uses the current local index.'],
+            ['m' => '-R instead of -Rs', 'd' => 'Plain -R leaves orphaned dependencies accumulating over the years.', 'f' => 'Remove with <code>-Rs</code> (deps no longer needed go too); sweep leftovers with the -Qtdq pipeline.'],
+        ],
+        'warnings' => ['Arch upgrades can require manual intervention (archlinux.org news posts announce it). The rolling model means -Syu can bring a brand-new kernel — schedule it, do not rush it.'],
+        'compat' => ['scope' => 'family', 'distros' => ['arch'], 'note' => 'Arch Linux and derivatives (EndeavourOS, Garuda, Manjaro with its own repos).'],
+        'related' => ['yay', 'dnf', 'apt', 'zypper'],
+        'tags' => ['packages', 'arch', 'pacman', 'rolling'],
+        'refs' => [
+            ['t' => 'pacman — Arch Wiki', 'u' => 'https://wiki.archlinux.org/title/Pacman'],
+        ],
+        'popular' => true,
+        'added' => '2026-09-01',
+    ],
+
+    'yay' => [
+        'name' => 'yay',
+        'cat' => 'packages',
+        'sub' => 'arch',
+        'level' => 'intermediate',
+        'tagline' => 'AUR helper with pacman syntax',
+        'overview' => [
+            '<p><code>yay</code> (Yet Another Yogurt) wraps <a href="' . lx_cmd_url('pacman') . '">pacman</a> and adds the <strong>AUR</strong> — the Arch User Repository, where the community hosts 85,000+ build recipes for anything not in the official repos. yay searches both, shows you the build files before running them, and speaks fluent pacman (-Syu upgrades everything, official and AUR alike).</p>',
+            '<p>The crucial mental model: AUR packages are PKGBUILD recipes — yay downloads the recipe, fetches sources, builds, then installs via pacman. You are executing community-maintained build scripts, so the pre-build review is not optional ceremony.</p>',
+        ],
+        'usage' => [
+            '<p>Install packages that exist only in the AUR</p>',
+            '<p>Upgrade official repos + AUR in one command</p>',
+            '<p>Search both sources simultaneously</p>',
+        ],
+        'syntax' => 'yay [OPERATION] [TARGETS]',
+        'params' => [
+            ['f' => 'yay TERM (interactive)', 'd' => 'Bare yay = interactive search-install across repos and AUR.', 'e' => 'yay visual studio code'],
+            ['f' => '-S PKG', 'd' => 'Install (pacman-compatible); builds first if it is an AUR package.', 'e' => 'yay -S google-chrome'],
+            ['f' => '-Syu', 'd' => 'Full upgrade: repositories AND AUR packages.', 'e' => 'yay -Syu'],
+            ['f' => '-Ss TERM', 'd' => 'Search repos + AUR without installing.', 'e' => 'yay -Ss obsidian'],
+        ],
+        'examples' => [
+            ['t' => 'Installing from the AUR', 'c' => 'yay -S visual-studio-code-bin', 'o' => [
+                '$ yay -S visual-studio-code-bin',
+                ':: Searching AUR...',
+                '1 aur/visual-studio-code-bin 1.95.0-1 (+2412 3.42%) (Installed)',
+                '==> Showing PKGBUILD diff? [Y/n]',
+                '==> Diffs to show?',
+                '==> Making package: visual-studio-code-bin 1.95.0-1',
+                '==> Installing missing dependencies...',
+                'Loading package files...',
+                'installing visual-studio-code-bin...',
+            ], 'x' => 'yay found the recipe, offered a diff of its PKGBUILD (the review step that matters), built and installed. The vote count (+2412) and popularity are community trust signals, not guarantees.'],
+        ],
+        'mistakes' => [
+            ['m' => 'Trusting AUR blindly', 'd' => 'Anyone can publish a PKGBUILD; a malicious one runs arbitrary code at build time.', 'f' => 'Read the PKGBUILD (yay shows it), check the vote count and last-updated date, prefer -git/-bin variants from known maintainers.'],
+            ['m' => 'Running yay as root', 'd' => 'makepkg refuses root; AUR builds must run as your user.', 'f' => 'Plain <code>yay -S …</code> — it elevates via sudo only for the final pacman install step.'],
+        ],
+        'warnings' => ['yay is not part of Arch; it is itself an AUR package. Its correctness depends on the recipes it runs — the review prompt exists for your protection, not decoration.'],
+        'compat' => ['scope' => 'family', 'distros' => ['arch'], 'note' => 'Arch and derivatives. Install it from the AUR (git clone + makepkg -si) or from an aligned distro repo.'],
+        'related' => ['pacman', 'flatpak', 'snap'],
+        'tags' => ['aur', 'arch', 'packages', 'yay', 'community'],
+        'refs' => [
+            ['t' => 'AUR — Arch User Repository', 'u' => 'https://aur.archlinux.org/'],
+            ['t' => 'Arch Wiki — AUR', 'u' => 'https://wiki.archlinux.org/title/Arch_User_Repository'],
+        ],
+        'added' => '2026-09-25',
+    ],
+
+    'zypper' => [
+        'name' => 'zypper',
+        'cat' => 'packages',
+        'sub' => 'opensuse',
+        'level' => 'intermediate',
+        'tagline' => 'Package manager for openSUSE and SLES',
+        'overview' => [
+            '<p><code>zypper</code> manages RPM packages on openSUSE and SUSE Linux Enterprise, using the libzypp resolver — famous for being conservative and precise about vendor changes. It handles repositories (with first-class concepts), patterns (package groups like “Web Server”) and products.</p>',
+            '<p>Vocabulary note: <code>refresh</code> = update metadata, <code>update</code> = install patches, <code>dup</code> (dist-upgrade) = the full upgrade command that also handles openSUSE\'s Tumbleweed rolling release.</p>',
+        ],
+        'usage' => [
+            '<p>Install, update and remove packages on openSUSE</p>',
+            '<p>Manage repositories and priorities</p>',
+            '<p>Apply security patches</p>',
+        ],
+        'syntax' => 'zypper [GLOBAL-OPTIONS] COMMAND',
+        'params' => [
+            ['f' => 'install PKG', 'd' => 'Install packages (or local .rpm paths).', 'e' => 'sudo zypper install htop'],
+            ['f' => 'remove PKG', 'd' => 'Remove packages and unneeded dependencies (with --clean-deps).', 'e' => 'sudo zypper remove htop'],
+            ['f' => 'refresh', 'd' => 'Update repository metadata.', 'e' => 'sudo zypper refresh'],
+            ['f' => 'update / patch', 'd' => 'Install updates / only patches (security relevance highlighted).', 'e' => 'sudo zypper patch'],
+            ['f' => 'dup', 'd' => 'Distribution upgrade — the full upgrade including vendor switches (Tumbleweed ritual).', 'e' => 'sudo zypper dup'],
+            ['f' => 'search TERM', 'd' => 'Search packages by name/summary.', 'e' => 'zypper search markdown'],
+            ['f' => 'lr / ar', 'd' => 'List / add repositories.', 'e' => 'sudo zypper ar -f <repo-url> alias'],
+            ['f' => 'info PKG', 'd' => 'Package details, including source repository.', 'e' => 'zypper info kernel-default'],
+        ],
+        'examples' => [
+            ['t' => 'Install with dependency review', 'c' => 'sudo zypper install neovim', 'o' => [
+                '$ sudo zypper install neovim',
+                'Loading repository data...',
+                'Reading installed packages...',
+                'Resolving package dependencies...',
+                '',
+                'The following NEW package is going to be installed:',
+                '  neovim',
+                '',
+                '1 new package to install.',
+                'Overall download size: 6.2 MiB.',
+                'Continue? [y/n/v/...? shows all options] (y):',
+            ], 'x' => 'The full plan before anything changes — the libzypp resolver style. Answer v to inspect versions, or ? for the whole option menu.'],
+            ['t' => 'Tumbleweed’s rolling upgrade', 'c' => 'sudo zypper dup', 'o' => [
+                '$ sudo zypper dup',
+                'Warning: You are about to do a distribution upgrade with all enabled repositories.',
+                'The following 87 packages are going to be upgraded:',
+                'The following 4 packages are going to change vendor:',
+                'Continue? [y/n/...? shows all options] (y):',
+            ], 'x' => 'dup upgrades everything, including vendor changes (package moving between repos). On Tumbleweed this IS the upgrade path; on Leap, use it only for real release upgrades.'],
+        ],
+        'mistakes' => [
+            ['m' => 'update vs dup confusion', 'd' => 'update installs patches conservatively; dup may switch vendors and remove packages to complete the upgrade.', 'f' => 'Leap point-releases: zypper dup or update per SUSE guidance; Tumbleweed: always dup. When in doubt, read the vendor-change list before pressing y.'],
+        ],
+        'warnings' => ['zypper dup honors ALL enabled repositories — an accidentally added third-party repo can silently take over packages. Review zypper lr and its priorities before a dup.'],
+        'compat' => ['scope' => 'family', 'distros' => ['opensuse'], 'note' => 'openSUSE Leap/Tumbleweed and SUSE Linux Enterprise.'],
+        'related' => ['rpm', 'dnf', 'pacman'],
+        'tags' => ['packages', 'opensuse', 'suse', 'rpm', 'zypper'],
+        'refs' => [
+            ['t' => 'Zypper — openSUSE wiki', 'u' => 'https://en.opensuse.org/Portal:Zypper'],
+        ],
+        'added' => '2026-09-25',
+    ],
+
+    'flatpak' => [
+        'name' => 'flatpak',
+        'cat' => 'packages',
+        'sub' => 'universal',
+        'level' => 'beginner',
+        'tagline' => 'Distribution-independent, sandboxed desktop applications',
+        'overview' => [
+            '<p><code>flatpak</code> installs desktop applications as self-contained bundles that run on ANY modern distribution — the same exact build on Ubuntu, Fedora and Arch. Each app carries (or shares via runtimes) its dependencies and runs in a sandbox with declared permissions.</p>',
+            '<p>Apps come from remotes, the default being <strong>Flathub</strong>. Updates are per-app and delta-based. The trade-offs: larger downloads than native packages, slower first start, and sandbox permissions to understand (flatpak override) — in exchange for current versions everywhere and isolation from the host.</p>',
+        ],
+        'usage' => [
+            '<p>Install desktop apps unavailable or outdated in your distro\'s repos</p>',
+            '<p>Run the same app version across different distributions</p>',
+            '<p>Update all Flatpak apps at once</p>',
+            '<p>Adjust application sandbox permissions</p>',
+        ],
+        'syntax' => 'flatpak [OPTIONS] COMMAND',
+        'params' => [
+            ['f' => 'install REMOTE APP', 'd' => 'Install an application (and its runtime).', 'e' => 'flatpak install flathub org.gimp.GIMP'],
+            ['f' => 'run APP', 'd' => 'Launch an installed app (desktop entries usually do this for you).', 'e' => 'flatpak run org.gimp.GIMP'],
+            ['f' => 'update', 'd' => 'Update all (or one named) Flatpaks.', 'e' => 'flatpak update'],
+            ['f' => 'list', 'd' => 'List installed apps and runtimes.', 'e' => 'flatpak list --app'],
+            ['f' => 'uninstall APP', 'd' => 'Remove an app (--delete-data for its config).', 'e' => 'flatpak uninstall org.gimp.GIMP'],
+            ['f' => 'search TERM', 'd' => 'Search the configured remotes.', 'e' => 'flatpak search spotify'],
+            ['f' => 'override', 'd' => 'Tune sandbox permissions per app (filesystem, devices).', 'e' => 'flatpak override --filesystem=~/projects com.vscode.Code'],
+        ],
+        'examples' => [
+            ['t' => 'Install from Flathub', 'c' => 'flatpak install flathub org.videolan.VLC', 'o' => [
+                '$ flatpak install flathub org.videolan.VLC',
+                'Looking for matches…',
+                'Required runtime for org.videolan.VLC/x86_64/stable (runtime org.kde.Platform/x86_64/6.7) found in remote flathub',
+                '        ID                     Branch   Op  Remote    Download',
+                ' 1.     org.videolan.VLC       stable   i   flathub   58.3 MB / 97.2 MB',
+                ' 2.     org.kde.Platform       6.7      i   flathub  312.1 MB / 340.5 MB',
+            ], 'x' => 'VLC plus the KDE runtime it depends on — the shared base that other KDE-based apps will reuse. The dotted identifiers are stable across every distribution.'],
+            ['t' => 'Grant an app access to a folder', 'c' => 'flatpak override --filesystem=~/projects com.visualstudio.code', 'o' => [
+                '$ flatpak override --filesystem=~/projects com.visualstudio.code',
+            ], 'x' => 'Sandboxed VS Code could not see ~/projects by default; the override opens exactly that path. List current permissions with flatpak info --show-permissions APP.'],
+        ],
+        'mistakes' => [
+            ['m' => 'Expecting CLI tools', 'd' => 'Flatpak packages GUI applications; command-line tools in Flatpaks are awkward to call and PATH-managed differently.', 'f' => 'Servers and CLI tools: native packages. Desktop apps: Flatpak\'s sweet spot.'],
+            ['m' => 'Forgetting flathub setup', 'd' => 'A fresh install has no Flathub remote configured — installs fail.', 'f' => 'Add it once: <code>flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo</code>.'],
+        ],
+        'warnings' => ['Sandbox permissions are only as good as the app\'s declared needs — a broad --filesystem=home grant undoes much of the isolation. Grant the narrowest override that works.'],
+        'compat' => ['scope' => 'install', 'distros' => [], 'note' => 'Works on all distributions. Install with apt install flatpak / dnf install flatpak / pacman -S flatpak; Flathub provides the app catalog.'],
+        'related' => ['snap', 'apt', 'dnf', 'pacman'],
+        'tags' => ['flatpak', 'sandbox', 'universal', 'desktop', 'apps'],
+        'refs' => [
+            ['t' => 'Flatpak — official documentation', 'u' => 'https://docs.flatpak.org/'],
+            ['t' => 'Flathub — app catalog', 'u' => 'https://flathub.org/'],
+        ],
+        'popular' => true,
+        'added' => '2026-09-28',
+    ],
+
+    'snap' => [
+        'name' => 'snap',
+        'cat' => 'packages',
+        'sub' => 'universal',
+        'level' => 'beginner',
+        'tagline' => 'Canonical’s universal, sandboxed package system',
+        'overview' => [
+            '<p><code>snap</code> is Ubuntu\'s (Canonical\'s) universal package format: self-contained, sandboxed apps delivered from the Snap Store with automatic updates and delta downloads. Deeply integrated into Ubuntu by default, installable on most other distributions.</p>',
+            '<p>Compared with <a href="' . lx_cmd_url('flatpak') . '">Flatpak</a>: Snaps cover desktop apps AND server/CLI tools (including strictly confined system software), update automatically by default, and use Ubuntu\'s single store — where Flatpak is multi-remote and desktop-focused. Preferences vary; knowing both is pragmatic.</p>',
+        ],
+        'usage' => [
+            '<p>Install apps on Ubuntu, including CLI tools and services</p>',
+            '<p>Receive automatic updates</p>',
+            '<p>Manage update channels (tracks: stable, candidate, beta, edge)</p>',
+        ],
+        'syntax' => 'snap [OPTIONS] COMMAND',
+        'params' => [
+            ['f' => 'install PKG', 'd' => 'Install a snap (from the Snap Store).', 'e' => 'sudo snap install firefox'],
+            ['f' => 'list', 'd' => 'Installed snaps with versions and revisions.', 'e' => 'snap list'],
+            ['f' => 'refresh', 'd' => 'Update all (or one) snaps — automatic by default; manual for control.', 'e' => 'sudo snap refresh'],
+            ['f' => 'remove PKG', 'd' => 'Uninstall a snap.', 'e' => 'sudo snap remove firefox'],
+            ['f' => 'info PKG', 'd' => 'Show details, channels, sizes.', 'e' => 'snap info code'],
+            ['f' => 'refresh --channel=', 'd' => 'Switch channel/track: beta, candidate, or a specific major version.', 'e' => 'sudo snap refresh firefox --channel=beta'],
+        ],
+        'examples' => [
+            ['t' => 'Install and inspect', 'c' => 'sudo snap install code --classic && snap list', 'o' => [
+                '$ sudo snap install code --classic',
+                'code 0739770 from Visual Studio Code✓ installed',
+                '$ snap list',
+                'Name    Version        Rev   Tracking       Publisher   Notes',
+                'code    0739770        184   latest/stable  vscode✓     classic',
+                'core22  20260905       1722  latest/stable  canonical✓  core',
+                'snapd   2.66           24405 latest/stable  canonical✓  snapd',
+            ], 'x' => '--classic disables the sandbox for VS Code (it needs deep system access — a conscious trade-off you are asked to approve). Note snapd self-hosts: the base system snaps come along.'],
+            ['t' => 'Hold a version during testing', 'c' => 'sudo snap refresh --hold=48h', 'o' => [
+                '$ sudo snap refresh --hold=48h',
+                'Auto-refreshes held for 48 hours.',
+            ], 'x' => 'Automatic updates are a feature until they are not — holds defer them for a deadline (--hold forever for indefinite), then normal service resumes.'],
+        ],
+        'mistakes' => [
+            ['m' => 'Loops on startup times', 'd' => 'First launch of a snap can be slow (mount setup) — subsequent launches are fast.', 'f' => 'Measure steady-state performance, not cold start.'],
+            ['m' => 'Classic confinement surprises', 'd' => 'Some snaps (editors, IDEs) request --classic = full system access, no sandbox.', 'e' => 'snap info code', 'f' => 'You are informed at install time; grant classic only to software you trust.'],
+        ],
+        'warnings' => ['Automatic updates are mandatory by design (only deferrable via holds). If your workflow requires pinned versions indefinitely, native packages or Flatpak give you that control.'],
+        'compat' => ['scope' => 'family', 'distros' => ['ubuntu'], 'note' => 'Default and tightly integrated on Ubuntu; installable on Debian, Fedora, Arch via the snapd package. Some distros (Linux Mint) block it by default.'],
+        'related' => ['flatpak', 'apt'],
+        'tags' => ['snap', 'ubuntu', 'sandbox', 'universal', 'apps'],
+        'refs' => [
+            ['t' => 'Snap — official documentation', 'u' => 'https://snapcraft.io/docs'],
+            ['t' => 'Snap Store', 'u' => 'https://snapcraft.io/store'],
+        ],
+        'popular' => true,
+        'added' => '2026-09-28',
+    ],
+];
