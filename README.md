@@ -196,7 +196,7 @@ define('LX_PRETTY_URLS', true);   // false → ?c=cp style URLs, works anywhere
 **Designed, written & maintained by [@daronely](https://t.me/daronelydev)**
 
 [![Telegram](https://img.shields.io/badge/Telegram-@daronelydev-26a5e4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/daronelydev)
-[![Phone](https://img.shields.io/badge/Phone-0999_996_0295-22c55e?style=for-the-badge&logo=phone&logoColor=white)](tel:+98999960295)
+[![Phone](https://img.shields.io/badge/Phone-0999_996_0295-22c55e?style=for-the-badge&logo=phone&logoColor=white)](tel:+989999960295)
 
 Found a mistake? Want a command added? Need help deploying?
 Message on Telegram — answers are usually same-day.
