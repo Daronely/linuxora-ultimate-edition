@@ -1,113 +1,39 @@
-<div align="center">
+<h1 align="center">LINUXORA</h1>
 
-<img src="assets/img/favicon.svg" width="86" alt="LINUXORA logo" />
+<p align="center">A Linux command reference with worked examples and expected output.<br />212 commands · 377 examples · 21 guides · Self-hosted PHP</p>
 
-# LINUXORA — Ultimate Edition
+<p align="center"><a href="https://metora.ir/linux/">Open the reference</a> &nbsp; · &nbsp; <a href="#quick-start">Run locally</a> &nbsp; · &nbsp; <a href="#shortcuts">Keyboard shortcuts</a> &nbsp; · &nbsp; <a href="LICENSE">License</a></p>
 
-### The Ultimate Linux Command Encyclopedia
+<p align="center"><a href="docs/screenshots/home-dark.png"><img src="docs/screenshots/home-dark.png" width="100%" alt="Linuxora search, categories and an example terminal on the home page" /></a></p>
 
-**212 commands · 377 real examples · 21 concept guides · zero dependencies**
+## Learn a command in context
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-metora.ir%2Flinux-8b5cf6?style=for-the-badge&logo=firefox&logoColor=white)](https://metora.ir/linux/)
-[![PHP 8+](https://img.shields.io/badge/PHP-8%2B-777bb4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
-[![No Database](https://img.shields.io/badge/Database-None-22c55e?style=for-the-badge)](#)
-[![No Framework](https://img.shields.io/badge/Framework-None-22c55e?style=for-the-badge)](#)
-[![License: MIT](https://img.shields.io/badge/Code-MIT-facc15?style=for-the-badge)](LICENSE)
-[![Content: CC BY 4.0](https://img.shields.io/badge/Content-CC_BY_4.0-38bdf8?style=for-the-badge)](https://creativecommons.org/licenses/by/4.0/)
+Press <kbd>Ctrl</kbd> + <kbd>K</kbd> and look up `grep`. Start with the command’s purpose, compare its switches, then check a worked example against its expected terminal output. Bookmark the page to find it again in this browser.
 
-*Upload one folder to any PHP host — that's the entire installation.*
+| Search palette | Inside the grep reference |
+| :---: | :---: |
+| ![Search palette](docs/screenshots/palette.png) | ![Inside the grep reference](docs/screenshots/command-dark.png) |
 
-</div>
+<details>
+<summary><strong>Browse categories in light mode</strong></summary>
 
----
+![Category page in light mode](docs/screenshots/category-light.png)
 
-![LINUXORA home page](docs/screenshots/home-dark.png)
+</details>
 
-## Why this exists
-
-Man pages are complete but terse. Forum answers are context-specific. Tutorials
-cover the same twenty commands. **LINUXORA Ultimate Edition** is the reference
-its author wanted while learning: *every* command that matters, documented with
-the same care, organized by what you're trying to do, and honest about mistakes,
-dangers and distribution differences — from your first `ls` to namespaces and
-cgroups.
-
-No frameworks. No build step. No database. No CDN. No tracking. 263 generated
-pages that run on the cheapest shared hosting you can find — or offline from a
-USB stick.
-
----
-
-## ✨ Features
-
-<table>
-<tr><td width="50%">
-
-**📚 Complete content**
-- **212 commands**, each with a 16-part page: overview, use cases, syntax,
-  every important flag, worked examples *with expected terminal output*,
-  common mistakes & fixes, warnings, distribution compatibility,
-  related commands, official references
-- **21 concept guides** — permissions, signals, regex, namespaces, cgroups,
-  `/proc`, `/sys`, systemd units, SSH tunnels and more
-- **20 categories / 70+ subcategories**, browsable from a live sidebar
-
-**🔍 Search that actually works**
-- Instant search palette — <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere, results as
-  you type, keyboard navigation, grouped by commands / categories / guides
-- Server-side search page that works with JavaScript disabled
-- Weighted scoring (name ≫ tagline ≫ keywords), typo-tolerant tokenization
-
-</td><td width="50%">
-
-**🎨 Craft, not templates**
-- Dark-first design with a real light theme (respects your choice, no flash)
-- Hand-rolled design system: tokens, components, zero CSS frameworks
-- Custom syntax highlighting, terminal blocks with realistic output
-- Scroll-aware table of contents, smooth anchors, reading progress
-
-**🧠 Smart UX details**
-- Private bookmarks stored in `localStorage` — no account, no server
-- Collapsible sidebar (icon rail), mobile drawer, fully responsive
-- Visible scrollbars + edge fades so nothing is ever hidden below the fold
-- Copy-buttons on every command and example, share links, print stylesheet
-- Accessible: semantic landmarks, focus states, ARIA, reduced-motion support
-
-</td></tr>
-</table>
-
-## 📸 Screenshots
-
-| Command page | Instant search palette |
-|:---:|:---:|
-| ![Command page — grep](docs/screenshots/command-dark.png) | ![Search palette](docs/screenshots/palette.png) |
-
-| Light theme | Category hub |
-|:---:|:---:|
-| ![Category page, light theme](docs/screenshots/category-light.png) | ![Home page](docs/screenshots/home-dark.png) |
-
-## 📊 What's inside
-
-| | |
-|---|---|
-| **Command pages** | 212 (`ls`, `grep`, `systemctl`, `iptables`, `strace`, …) |
-| **Concept guides** | 21 (permissions, signals, regex, systemd, namespaces, …) |
-| **Categories** | 20 / 70+ subcategories |
-| **Practical examples** | 377, each with expected terminal output |
-| **Generated pages** | 263, all interlinked (287 unique internal links, verified) |
-| **Total size** | ~370 KB zipped — the whole encyclopedia |
-
-## 🚀 Quick start
+## Quick start
 
 **Run it locally (no hosting needed):**
 
 ```bash
-cd linuxora
-php -S localhost:8000 router.php
-# open http://localhost:8000
+git clone https://github.com/Daronely/linuxora-ultimate-edition.git
+cd linuxora-ultimate-edition
+php -S 127.0.0.1:3030 router.php
 ```
 
-**Deploy on cPanel / any shared host:**
+Open [the local home page](http://127.0.0.1:3030/) or go straight to [grep](http://127.0.0.1:3030/command/grep). No database or JavaScript build step is required.
+
+**Deploy on cPanel or a shared host**
 
 1. Upload the contents of this repository to a folder on your host
    (e.g. `public_html/linux/`) — via File Manager, FTP or git.
@@ -117,9 +43,11 @@ php -S localhost:8000 router.php
    `mod_rewrite` disabled, flip one switch (`LX_PRETTY_URLS`) and every link
    keeps working.
 
-No database. No composer. No environment variables. No compiled assets.
+The site reads PHP content files directly and ships its CSS and JavaScript with the source.
 
-## 🎹 Keyboard shortcuts
+<a name="shortcuts"></a>
+
+## Keyboard shortcuts
 
 | Keys | Action |
 |---|---|
