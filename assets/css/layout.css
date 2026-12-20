@@ -293,6 +293,10 @@ html[data-sb="collapsed"] .sb-collapse .icon {
 }
 
 /* Category accordion */
+.sb-cats > .sb-cat {
+    display: block;
+}
+
 .sb-cat-toggle .sb-cat-name {
     flex: 1;
     white-space: nowrap;
